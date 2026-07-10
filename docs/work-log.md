@@ -31,5 +31,6 @@ User requested trustworthy ledger.
 
 - Added `HANDOFF.md`, decision log, work log, UI test ledger.
 - Retried `go mod tidy`; failed on DNS/network connection to `proxy.golang.org`.
-- Generated deterministic dashboard fixture and PNG for visual review.
-- Fixture is explicitly not represented as live Bubble Tea execution.
+- Updated the dashboard fixture and PNG for the responsive Bubble Tea renderer.
+- `internal/tui/model_test.go` verifies 80-column/140-column layouts and keyboard safety states.
+- Subsequent validation in the main-based UI worktree passed `go test ./...`.
