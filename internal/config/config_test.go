@@ -17,6 +17,26 @@ func TestDefaultHasConservativeAction(t *testing.T) {
 	if cfg.Policy.CandidateScore == 0 {
 		t.Fatalf("default policy missing candidate score")
 	}
+	wantRoots := map[string]bool{
+		"codex:~/.codex/skills":              false,
+		"claude:~/.claude/skills":            false,
+		"opencode:~/.config/opencode/skills": false,
+		"grok:~/.grok/skills":                false,
+		"gemini:~/.gemini/skills":            false,
+		"copilot:~/.copilot/skills":          false,
+		"agents:~/.agents/skills":            false,
+	}
+	for _, root := range cfg.Roots {
+		key := root.Harness + ":" + root.Path
+		if _, ok := wantRoots[key]; ok {
+			wantRoots[key] = true
+		}
+	}
+	for root, found := range wantRoots {
+		if !found {
+			t.Errorf("default roots missing %s", root)
+		}
+	}
 }
 
 func TestWriteExampleAndLoad(t *testing.T) {

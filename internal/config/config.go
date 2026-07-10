@@ -19,9 +19,15 @@ type Config struct {
 func Default() Config {
 	return Config{
 		Roots: []scan.Root{
-			{Harness: "claude", Path: "~/.claude/skills"},
-			{Harness: "claude", Path: "~/.config/claude/skills"},
 			{Harness: "codex", Path: "~/.codex/skills"},
+			{Harness: "claude", Path: "~/.claude/skills"},
+			{Harness: "opencode", Path: "~/.config/opencode/skills"},
+			{Harness: "grok", Path: "~/.grok/skills"},
+			{Harness: "gemini", Path: "~/.gemini/skills"},
+			{Harness: "copilot", Path: "~/.copilot/skills"},
+			{Harness: "agents", Path: "~/.agents/skills"},
+			// Retain older/alternative layouts that may exist on an established machine.
+			{Harness: "claude", Path: "~/.config/claude/skills"},
 			{Harness: "openai", Path: "~/.config/openai/skills"},
 			{Harness: "hermes", Path: "~/.hermes/skills"},
 			{Harness: "hermes", Path: "~/.config/hermes/skills"},

@@ -64,16 +64,22 @@ skill-pruner --allow-delete --apply
 ## Default skill roots
 
 ```text
-~/.claude/skills
-~/.config/claude/skills
 ~/.codex/skills
-~/.config/openai/skills
+~/.claude/skills
+~/.config/opencode/skills
+~/.grok/skills
+~/.gemini/skills
+~/.copilot/skills
+~/.agents/skills
 ~/.hermes/skills
+~/.config/claude/skills
+~/.config/openai/skills
 ~/.config/hermes/skills
 ~/.aider/skills
 ```
 
-Use `--root harness:path` or config JSON for anything else.
+Missing roots are ignored. Use `--root harness:path` or config JSON for other
+agents, custom locations, and project-local skill directories.
 
 ## Cleanup heuristic
 
@@ -125,8 +131,13 @@ Example:
 ```json
 {
   "roots": [
-    { "harness": "hermes", "path": "~/.hermes/skills" },
-    { "harness": "claude", "path": "~/.claude/skills" }
+    { "harness": "codex", "path": "~/.codex/skills" },
+    { "harness": "claude", "path": "~/.claude/skills" },
+    { "harness": "opencode", "path": "~/.config/opencode/skills" },
+    { "harness": "grok", "path": "~/.grok/skills" },
+    { "harness": "gemini", "path": "~/.gemini/skills" },
+    { "harness": "copilot", "path": "~/.copilot/skills" },
+    { "harness": "agents", "path": "~/.agents/skills" }
   ],
   "policy": {
     "stale_days": 90,

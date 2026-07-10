@@ -53,3 +53,14 @@
 **Decision:** generated fixture screenshots must be labeled as fixtures until a live TUI run is captured.
 
 **Reason:** visual mock/render proof is not execution proof.
+
+## D-010 — Global skill-root coverage
+
+**Decision:** ship documented global roots for Codex, Claude Code, OpenCode,
+Grok, Gemini CLI, GitHub Copilot CLI, and the shared `~/.agents/skills`
+convention. Keep arbitrary and project-local roots opt-in through config or
+`--root`.
+
+**Reason:** these agents use compatible, immediate-child `SKILL.md` layouts,
+while missing user-level directories are safely ignored. Explicit project roots
+avoid expanding cleanup scope merely because the command is run in a repository.
