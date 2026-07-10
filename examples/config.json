@@ -1,0 +1,32 @@
+{
+  "roots": [
+    { "harness": "hermes", "path": "~/.hermes/skills" },
+    { "harness": "claude", "path": "~/.claude/skills" },
+    { "harness": "codex", "path": "~/.codex/skills" }
+  ],
+  "policy": {
+    "stale_days": 90,
+    "bloat_bytes": 524288,
+    "bloat_files": 80,
+    "candidate_score": 60,
+    "protected_name_globs": [
+      "core",
+      "default",
+      "system",
+      "shared",
+      "common",
+      "base",
+      "bootstrap",
+      "*core*",
+      "*default*",
+      "*system*"
+    ],
+    "protected_harnesses": []
+  },
+  "action": {
+    "mode": "archive",
+    "archive_dir": "~/.local/share/agent-skill-pruner/archive",
+    "allow_delete": false,
+    "dry_run": true
+  }
+}

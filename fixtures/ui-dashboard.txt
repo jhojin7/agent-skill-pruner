@@ -1,0 +1,23 @@
+agent-skill-pruner
+skills=8 candidate=2 review=2 keep=3 protected=1 selected=2
+
+> [x] candidate 105  claude     browser-automation              2.8M  stale filesystem activity, large on disk, many files
+  [x] candidate  80  hermes     legacy-web-research             824.0K  stale filesystem activity, large on disk
+  [ ] review     45  codex      old-python-helper                41.2K  stale filesystem activity
+  [ ] review     35  claude     giant-context-pack              1.4M  large on disk
+  [ ] keep        0  hermes     interstitial-journal             18.7K  recent and small
+  [ ] keep        0  codex      repo-review                       9.3K  recent and small
+  [ ] keep        0  claude     ux-writing                       12.1K  recent and small
+  [ ] protected   0  shared     core-system                       7.8K  protected name/harness
+
+browser-automation
+path: /tmp/skill-pruner-fixture/claude/browser-automation
+manifest: /tmp/skill-pruner-fixture/claude/browser-automation/SKILL.md
+files: 134
+bytes: 2936012
+modified: 2026-01-12 09:30:00
+reasons: stale filesystem activity; large on disk; many files
+
+fixture render — not live Bubble Tea execution
+
+↑/k ↓/j move • space select • enter details • a archive • D delete • r rescan • q quit • dry-run
