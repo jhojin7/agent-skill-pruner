@@ -182,6 +182,17 @@ Run:
 ./scripts/test-business-coverage.sh
 ```
 
+## Pre-commit coverage gate
+
+Install this repository's versioned Git hooks once per clone:
+
+```bash
+./scripts/install-git-hooks.sh
+```
+
+The pre-commit hook runs `./scripts/test-business-coverage.sh` and rejects a
+commit when the aggregate critical-business coverage is below 80%.
+
 Full `go test ./...` requires module download for Charmbracelet dependencies.
 
 ## Scope not covered yet
