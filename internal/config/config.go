@@ -19,6 +19,11 @@ type Config struct {
 func Default() Config {
 	return Config{
 		Roots: []scan.Root{
+			// Codex keeps built-in, vendor-imported, and plugin-provided skills
+			// in separate nested directories.
+			{Harness: "codex", Path: "~/.codex/skills"},
+			{Harness: "codex", Path: "~/.codex/vendor_imports/skills/skills/.curated"},
+			{Harness: "codex", Path: "~/.codex/plugins/cache"},
 			{Harness: "claude", Path: "~/.claude/skills"},
 			{Harness: "opencode", Path: "~/.config/opencode/skills"},
 			{Harness: "grok", Path: "~/.grok/skills"},

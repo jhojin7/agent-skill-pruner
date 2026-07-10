@@ -12,6 +12,7 @@ func TestDiscoverFindsSkillDirsAndIgnoresNonSkills(t *testing.T) {
 	mustWrite(t, filepath.Join(root, "useful", "SKILL.md"), "# Useful\n")
 	mustWrite(t, filepath.Join(root, "useful", "data.txt"), "payload")
 	mustWrite(t, filepath.Join(root, "weak", "AGENTS.md"), "agent instructions")
+	mustWrite(t, filepath.Join(root, "category", "nested", "SKILL.md"), "# Nested\n")
 	mustWrite(t, filepath.Join(root, "not-skill", "notes.txt"), "no markers")
 	mustWrite(t, filepath.Join(root, ".hidden", "SKILL.md"), "hidden")
 
@@ -19,19 +20,46 @@ func TestDiscoverFindsSkillDirsAndIgnoresNonSkills(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Discover returned error: %v", err)
 	}
-	if got, want := len(skills), 2; got != want {
+	if got, want := len(skills), 4; got != want {
 		t.Fatalf("len(skills)=%d want %d; skills=%+v", got, want, skills)
 	}
 	if skills[0].Harness != "test" || skills[0].ID == "" {
 		t.Fatalf("unexpected skill metadata: %+v", skills[0])
 	}
 	for _, skill := range skills {
-		if skill.Name == "not-skill" || skill.Name == ".hidden" {
+		if skill.Name == "not-skill" || skill.Name == "category" {
 			t.Fatalf("ignored directory returned as skill: %+v", skill)
 		}
 		if skill.Files == 0 || skill.Bytes == 0 || skill.LastModified.IsZero() {
 			t.Fatalf("metrics not populated: %+v", skill)
 		}
+	}
+}
+
+func TestDiscoverFindsSkillsBelowHiddenNamespaces(t *testing.T) {
+	root := t.TempDir()
+	mustWrite(t, filepath.Join(root, ".system", "skill-creator", "SKILL.md"), "# Skill creator\n")
+
+	skills, err := Discover(Options{Roots: []Root{{Harness: "codex", Path: root}}})
+	if err != nil {
+		t.Fatalf("Discover returned error: %v", err)
+	}
+	if len(skills) != 1 || skills[0].Name != "skill-creator" {
+		t.Fatalf("skills=%+v want hidden namespace child", skills)
+	}
+}
+
+func TestDiscoverDoesNotHideNestedSkillsBehindPackageReadme(t *testing.T) {
+	root := t.TempDir()
+	mustWrite(t, filepath.Join(root, "package", "README.md"), "package docs")
+	mustWrite(t, filepath.Join(root, "package", "skills", "one", "SKILL.md"), "# One\n")
+
+	skills, err := Discover(Options{Roots: []Root{{Harness: "codex", Path: root}}})
+	if err != nil {
+		t.Fatalf("Discover returned error: %v", err)
+	}
+	if len(skills) != 1 || skills[0].Name != "one" {
+		t.Fatalf("skills=%+v want nested skill only", skills)
 	}
 }
 

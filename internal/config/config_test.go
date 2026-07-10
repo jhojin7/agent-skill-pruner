@@ -18,12 +18,15 @@ func TestDefaultHasConservativeAction(t *testing.T) {
 		t.Fatalf("default policy missing candidate score")
 	}
 	wantRoots := map[string]bool{
-		"claude:~/.claude/skills":            false,
-		"opencode:~/.config/opencode/skills": false,
-		"grok:~/.grok/skills":                false,
-		"gemini:~/.gemini/skills":            false,
-		"copilot:~/.copilot/skills":          false,
-		"agents:~/.agents/skills":            false,
+		"codex:~/.codex/skills":                                false,
+		"codex:~/.codex/vendor_imports/skills/skills/.curated": false,
+		"codex:~/.codex/plugins/cache":                         false,
+		"claude:~/.claude/skills":                              false,
+		"opencode:~/.config/opencode/skills":                   false,
+		"grok:~/.grok/skills":                                  false,
+		"gemini:~/.gemini/skills":                              false,
+		"copilot:~/.copilot/skills":                            false,
+		"agents:~/.agents/skills":                              false,
 	}
 	seenRoots := map[string]bool{}
 	for _, root := range cfg.Roots {
@@ -39,7 +42,6 @@ func TestDefaultHasConservativeAction(t *testing.T) {
 		}
 	}
 	for _, legacy := range []string{
-		"codex:~/.codex/skills",
 		"claude:~/.config/claude/skills",
 		"openai:~/.config/openai/skills",
 	} {

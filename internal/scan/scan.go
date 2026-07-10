@@ -13,8 +13,8 @@ import (
 	"time"
 )
 
-// Root describes one harness skill directory. Path points to a directory whose
-// immediate children are expected to be skills.
+// Root describes one harness skill directory. Skill directories may be nested
+// below Path because several harnesses organize skills by category.
 type Root struct {
 	Harness string `json:"harness"`
 	Path    string `json:"path"`
@@ -81,49 +81,115 @@ func Discover(opts Options) ([]Skill, error) {
 }
 
 func scanRoot(root Root, manifestNames, markerNames []string) ([]Skill, error) {
-	entries, err := os.ReadDir(root.Path)
+	info, err := os.Stat(root.Path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("scan root %s: %w", root.Path, err)
 	}
-
-	var skills []Skill
-	for _, entry := range entries {
-		if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
-			continue
-		}
-
-		skillPath := filepath.Join(root.Path, entry.Name())
-		manifestPath, ok := findManifest(skillPath, manifestNames)
-		if !ok {
-			// Avoid deleting arbitrary directories accidentally. A skill must have
-			// at least one known marker file.
-			if _, markerOK := findManifest(skillPath, markerNames); !markerOK {
-				continue
-			}
-		}
-
-		metrics, err := collectMetrics(skillPath, markerNames)
-		if err != nil {
-			return nil, err
-		}
-
-		skills = append(skills, Skill{
-			ID:           stableID(root.Harness, skillPath),
-			Harness:      root.Harness,
-			Name:         entry.Name(),
-			Path:         skillPath,
-			ManifestPath: manifestPath,
-			Bytes:        metrics.bytes,
-			Files:        metrics.files,
-			LastModified: metrics.lastModified,
-			Markers:      metrics.markers,
-		})
+	if !info.IsDir() {
+		return nil, fmt.Errorf("scan root %s: not a directory", root.Path)
 	}
 
+	var skills []Skill
+	err = filepath.WalkDir(root.Path, func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if path == root.Path {
+			return nil
+		}
+		if entry.IsDir() {
+			if shouldSkipDir(entry.Name()) {
+				return filepath.SkipDir
+			}
+
+			canonicalManifestPath, hasCanonicalManifest := findManifest(path, canonicalManifestNames())
+			manifestPath, hasManifest := findManifest(path, manifestNames)
+			if hasCanonicalManifest {
+				manifestPath = canonicalManifestPath
+			} else {
+				// Avoid deleting arbitrary directories accidentally. A skill must
+				// have at least one known marker file.
+				if !hasManifest {
+					if _, markerOK := findManifest(path, markerNames); !markerOK {
+						return nil
+					}
+				}
+				// Package and category directories sometimes have a README while
+				// their actual skills live below them. Keep walking in that case.
+				hasNestedSkill, err := hasNestedCanonicalSkill(path)
+				if err != nil {
+					return err
+				}
+				if hasNestedSkill {
+					return nil
+				}
+			}
+
+			metrics, err := collectMetrics(path, markerNames)
+			if err != nil {
+				return err
+			}
+
+			skills = append(skills, Skill{
+				ID:           stableID(root.Harness, path),
+				Harness:      root.Harness,
+				Name:         entry.Name(),
+				Path:         path,
+				ManifestPath: manifestPath,
+				Bytes:        metrics.bytes,
+				Files:        metrics.files,
+				LastModified: metrics.lastModified,
+				Markers:      metrics.markers,
+			})
+			// A skill can contain arbitrary nested assets. Once its marker is
+			// found, keep those assets from becoming separate skills.
+			return filepath.SkipDir
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("walk root %s: %w", root.Path, err)
+	}
 	return skills, nil
+}
+
+func canonicalManifestNames() []string {
+	return []string{"SKILL.md", "skill.md", "Skill.md"}
+}
+
+func hasNestedCanonicalSkill(root string) (bool, error) {
+	found := false
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if path == root {
+			return nil
+		}
+		if entry.IsDir() {
+			if shouldSkipDir(entry.Name()) {
+				return filepath.SkipDir
+			}
+			if _, ok := findManifest(path, canonicalManifestNames()); ok {
+				found = true
+				return filepath.SkipDir
+			}
+		}
+		return nil
+	})
+	return found, err
+}
+
+func shouldSkipDir(name string) bool {
+	switch name {
+	case ".git", "node_modules", ".venv", "venv", "__pycache__":
+		return true
+	default:
+		return false
+	}
 }
 
 type metrics struct {

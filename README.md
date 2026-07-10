@@ -53,6 +53,7 @@ skill-pruner --allow-delete --apply
 
 | Key | Action |
 |---|---|
+| `←/h`, `→/l` | switch agent tab; `all` shows every discovered skill |
 | `↑/k`, `↓/j` | move cursor |
 | `space` | select/unselect current skill |
 | `enter` | toggle detail pane |
@@ -64,6 +65,9 @@ skill-pruner --allow-delete --apply
 ## Default skill roots
 
 ```text
+~/.codex/skills
+~/.codex/vendor_imports/skills/skills/.curated
+~/.codex/plugins/cache
 ~/.claude/skills
 ~/.config/opencode/skills
 ~/.grok/skills
@@ -76,7 +80,9 @@ skill-pruner --allow-delete --apply
 ```
 
 Missing roots are ignored. Use `--root harness:path` or config JSON for other
-agents, custom locations, and project-local skill directories.
+agents, custom locations, and project-local skill directories. Skill discovery
+is recursive, so category folders and hidden namespaces such as Codex's
+`.system` are included when they contain a recognized skill marker.
 
 `~/.agents/skills` is the documented global location for Codex and is also a
 shared convention supported by several other harnesses. See
@@ -133,6 +139,9 @@ Example:
 ```json
 {
   "roots": [
+    { "harness": "codex", "path": "~/.codex/skills" },
+    { "harness": "codex", "path": "~/.codex/vendor_imports/skills/skills/.curated" },
+    { "harness": "codex", "path": "~/.codex/plugins/cache" },
     { "harness": "claude", "path": "~/.claude/skills" },
     { "harness": "opencode", "path": "~/.config/opencode/skills" },
     { "harness": "grok", "path": "~/.grok/skills" },
