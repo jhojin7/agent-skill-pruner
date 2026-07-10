@@ -1,0 +1,14 @@
+agent-skill-pruner
+agents: [all(6)]  claude(2)  codex(4)
+skills=6 candidate=0 review=0 keep=6 protected=0 selected=0
+
+> [ ] keep        0  claude     claude-browser                    46B  recent and small
+  [ ] keep        0  claude     claude-research                   47B  recent and small
+  [ ] keep        0  codex      codex-alpha                       43B  recent and small
+  [ ] keep        0  codex      codex-beta                        42B  recent and small
+  [ ] keep        0  codex      codex-delta                       43B  recent and small
+  [ ] keep        0  codex      codex-gamma                       43B  recent and small
+
+scanned 6 skills
+
+←/h →/l agents • ↑/k ↓/j skills • space select • enter details • a archive • D delete • r rescan • q quit • dry-run

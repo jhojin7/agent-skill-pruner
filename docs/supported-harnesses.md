@@ -1,7 +1,8 @@
 # Supported skill roots
 
-`skill-pruner` scans immediate child directories containing a recognized skill
-marker. Missing roots are ignored.
+`skill-pruner` recursively scans configured roots for directories containing a
+recognized skill marker. Once a skill marker is found, nested files remain part
+of that skill. Missing roots are ignored.
 
 ## Officially documented global roots
 

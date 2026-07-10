@@ -182,7 +182,7 @@ Critical packages:
 Current local validation in this generated repo:
 
 ```text
-total business-logic coverage: 82.4%
+total business-logic coverage: 81.8%
 ```
 
 Run:
@@ -190,6 +190,20 @@ Run:
 ```bash
 ./scripts/test-business-coverage.sh
 ```
+
+## PR visual verification
+
+Run the live TUI test against disposable skill roots:
+
+```bash
+bash scripts/test-ui-tmux.sh
+```
+
+The script launches the real Bubble Tea process in tmux, checks agent-tab
+navigation with arrows and `h/l`, checks skill navigation with `j/k`, and saves
+the live terminal capture as [`screenshots/ui-live-tmux.png`](screenshots/ui-live-tmux.png).
+The plain-text capture is also kept at [`fixtures/ui-live-tmux.txt`](fixtures/ui-live-tmux.txt)
+for review and debugging.
 
 ## Pre-commit coverage gate
 
@@ -221,4 +235,6 @@ New agent should start with [`HANDOFF.md`](HANDOFF.md), then read:
 - [`TEST_LEDGER.md`](TEST_LEDGER.md)
 - [`UI_TEST_LEDGER.md`](UI_TEST_LEDGER.md)
 
-Visual fixture: [`screenshots/ui-dashboard-fixture.png`](screenshots/ui-dashboard-fixture.png). It is explicitly a deterministic fixture render, not a live Bubble Tea process capture.
+Visual references: [`screenshots/ui-live-tmux.png`](screenshots/ui-live-tmux.png) is
+generated from a live tmux run; [`screenshots/ui-dashboard-fixture.png`](screenshots/ui-dashboard-fixture.png)
+is the older deterministic fixture render.
