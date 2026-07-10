@@ -18,7 +18,6 @@ func TestDefaultHasConservativeAction(t *testing.T) {
 		t.Fatalf("default policy missing candidate score")
 	}
 	wantRoots := map[string]bool{
-		"codex:~/.codex/skills":              false,
 		"claude:~/.claude/skills":            false,
 		"opencode:~/.config/opencode/skills": false,
 		"grok:~/.grok/skills":                false,
@@ -26,8 +25,10 @@ func TestDefaultHasConservativeAction(t *testing.T) {
 		"copilot:~/.copilot/skills":          false,
 		"agents:~/.agents/skills":            false,
 	}
+	seenRoots := map[string]bool{}
 	for _, root := range cfg.Roots {
 		key := root.Harness + ":" + root.Path
+		seenRoots[key] = true
 		if _, ok := wantRoots[key]; ok {
 			wantRoots[key] = true
 		}
@@ -35,6 +36,15 @@ func TestDefaultHasConservativeAction(t *testing.T) {
 	for root, found := range wantRoots {
 		if !found {
 			t.Errorf("default roots missing %s", root)
+		}
+	}
+	for _, legacy := range []string{
+		"codex:~/.codex/skills",
+		"claude:~/.config/claude/skills",
+		"openai:~/.config/openai/skills",
+	} {
+		if seenRoots[legacy] {
+			t.Errorf("unverified legacy root included: %s", legacy)
 		}
 	}
 }

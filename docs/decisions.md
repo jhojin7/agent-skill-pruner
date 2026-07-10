@@ -56,10 +56,10 @@
 
 ## D-010 — Global skill-root coverage
 
-**Decision:** ship documented global roots for Codex, Claude Code, OpenCode,
+**Decision:** ship current documented global roots for Claude Code, OpenCode,
 Grok, Gemini CLI, GitHub Copilot CLI, and the shared `~/.agents/skills`
-convention. Keep arbitrary and project-local roots opt-in through config or
-`--root`.
+convention used by Codex. Keep arbitrary and project-local roots opt-in through
+config or `--root`.
 
 **Reason:** these agents use compatible, immediate-child `SKILL.md` layouts,
 while missing user-level directories are safely ignored. Explicit project roots

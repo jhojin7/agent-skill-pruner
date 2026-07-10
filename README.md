@@ -64,7 +64,6 @@ skill-pruner --allow-delete --apply
 ## Default skill roots
 
 ```text
-~/.codex/skills
 ~/.claude/skills
 ~/.config/opencode/skills
 ~/.grok/skills
@@ -72,14 +71,17 @@ skill-pruner --allow-delete --apply
 ~/.copilot/skills
 ~/.agents/skills
 ~/.hermes/skills
-~/.config/claude/skills
-~/.config/openai/skills
 ~/.config/hermes/skills
 ~/.aider/skills
 ```
 
 Missing roots are ignored. Use `--root harness:path` or config JSON for other
 agents, custom locations, and project-local skill directories.
+
+`~/.agents/skills` is the documented global location for Codex and is also a
+shared convention supported by several other harnesses. See
+[`docs/supported-harnesses.md`](docs/supported-harnesses.md) for the official
+source and scope of every default path.
 
 ## Cleanup heuristic
 
@@ -131,7 +133,6 @@ Example:
 ```json
 {
   "roots": [
-    { "harness": "codex", "path": "~/.codex/skills" },
     { "harness": "claude", "path": "~/.claude/skills" },
     { "harness": "opencode", "path": "~/.config/opencode/skills" },
     { "harness": "grok", "path": "~/.grok/skills" },

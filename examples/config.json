@@ -1,6 +1,5 @@
 {
   "roots": [
-    { "harness": "codex", "path": "~/.codex/skills" },
     { "harness": "claude", "path": "~/.claude/skills" },
     { "harness": "opencode", "path": "~/.config/opencode/skills" },
     { "harness": "grok", "path": "~/.grok/skills" },

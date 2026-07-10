@@ -19,16 +19,14 @@ type Config struct {
 func Default() Config {
 	return Config{
 		Roots: []scan.Root{
-			{Harness: "codex", Path: "~/.codex/skills"},
 			{Harness: "claude", Path: "~/.claude/skills"},
 			{Harness: "opencode", Path: "~/.config/opencode/skills"},
 			{Harness: "grok", Path: "~/.grok/skills"},
 			{Harness: "gemini", Path: "~/.gemini/skills"},
 			{Harness: "copilot", Path: "~/.copilot/skills"},
+			// Codex and several other harnesses recognize this shared standard path.
 			{Harness: "agents", Path: "~/.agents/skills"},
-			// Retain older/alternative layouts that may exist on an established machine.
-			{Harness: "claude", Path: "~/.config/claude/skills"},
-			{Harness: "openai", Path: "~/.config/openai/skills"},
+			// Compatibility roots retained from the original tool configuration.
 			{Harness: "hermes", Path: "~/.hermes/skills"},
 			{Harness: "hermes", Path: "~/.config/hermes/skills"},
 			{Harness: "aider", Path: "~/.aider/skills"},
