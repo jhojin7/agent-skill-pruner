@@ -137,11 +137,12 @@ Command:
 Output:
 
 ```text
-ok  github.com/local/agent-skill-pruner/internal/scan    coverage: 84.3% of statements
+ok  github.com/local/agent-skill-pruner/internal/scan    coverage: 82.4% of statements
 ok  github.com/local/agent-skill-pruner/internal/policy  coverage: 89.7% of statements
 ok  github.com/local/agent-skill-pruner/internal/action  coverage: 76.2% of statements
 ok  github.com/local/agent-skill-pruner/internal/config  coverage: 80.0% of statements
-business coverage: 82.4%
+business coverage: 81.8%
 ```
 
-Full module/TUI verification remains blocked by unavailable downloads for Bubble Tea and Lip Gloss. See `UI_TEST_LEDGER.md`.
+Full `go test ./...`, `go vet ./...`, and the live tmux TUI smoke test pass in
+the current environment. See `UI_TEST_LEDGER.md` for the screenshot evidence.

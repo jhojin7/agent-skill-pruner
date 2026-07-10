@@ -53,6 +53,7 @@ skill-pruner --allow-delete --apply
 
 | Key | Action |
 |---|---|
+| `←/h`, `→/l` | switch agent tab; `all` shows every discovered skill |
 | `↑/k`, `↓/j` | move cursor |
 | `space` | select/unselect current skill |
 | `enter` | toggle detail pane |
@@ -64,6 +65,9 @@ skill-pruner --allow-delete --apply
 ## Default skill roots
 
 ```text
+~/.codex/skills
+~/.codex/vendor_imports/skills/skills/.curated
+~/.codex/plugins/cache
 ~/.claude/skills
 ~/.config/opencode/skills
 ~/.grok/skills
@@ -76,7 +80,9 @@ skill-pruner --allow-delete --apply
 ```
 
 Missing roots are ignored. Use `--root harness:path` or config JSON for other
-agents, custom locations, and project-local skill directories.
+agents, custom locations, and project-local skill directories. Skill discovery
+is recursive, so category folders and hidden namespaces such as Codex's
+`.system` are included when they contain a recognized skill marker.
 
 `~/.agents/skills` is the documented global location for Codex and is also a
 shared convention supported by several other harnesses. See
@@ -133,6 +139,9 @@ Example:
 ```json
 {
   "roots": [
+    { "harness": "codex", "path": "~/.codex/skills" },
+    { "harness": "codex", "path": "~/.codex/vendor_imports/skills/skills/.curated" },
+    { "harness": "codex", "path": "~/.codex/plugins/cache" },
     { "harness": "claude", "path": "~/.claude/skills" },
     { "harness": "opencode", "path": "~/.config/opencode/skills" },
     { "harness": "grok", "path": "~/.grok/skills" },
@@ -173,7 +182,7 @@ Critical packages:
 Current local validation in this generated repo:
 
 ```text
-total business-logic coverage: 82.4%
+total business-logic coverage: 81.8%
 ```
 
 Run:
@@ -181,6 +190,20 @@ Run:
 ```bash
 ./scripts/test-business-coverage.sh
 ```
+
+## PR visual verification
+
+Run the live TUI test against disposable skill roots:
+
+```bash
+bash scripts/test-ui-tmux.sh
+```
+
+The script launches the real Bubble Tea process in tmux, checks agent-tab
+navigation with arrows and `h/l`, checks skill navigation with `j/k`, and saves
+the live terminal capture as [`screenshots/ui-live-tmux.png`](screenshots/ui-live-tmux.png).
+The plain-text capture is also kept at [`fixtures/ui-live-tmux.txt`](fixtures/ui-live-tmux.txt)
+for review and debugging.
 
 ## Pre-commit coverage gate
 
@@ -212,4 +235,6 @@ New agent should start with [`HANDOFF.md`](HANDOFF.md), then read:
 - [`TEST_LEDGER.md`](TEST_LEDGER.md)
 - [`UI_TEST_LEDGER.md`](UI_TEST_LEDGER.md)
 
-Visual fixture: [`screenshots/ui-dashboard-fixture.png`](screenshots/ui-dashboard-fixture.png). It is explicitly a deterministic fixture render, not a live Bubble Tea process capture.
+Visual references: [`screenshots/ui-live-tmux.png`](screenshots/ui-live-tmux.png) is
+generated from a live tmux run; [`screenshots/ui-dashboard-fixture.png`](screenshots/ui-dashboard-fixture.png)
+is the older deterministic fixture render.

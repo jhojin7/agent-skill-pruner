@@ -13,7 +13,17 @@ Critical packages:
 ./internal/config
 ```
 
-TUI rendering code is intentionally not part of the business-logic coverage gate. Bubble Tea update/view tests can be added later, but cleanup safety should not depend on terminal rendering.
+TUI rendering code is intentionally not part of the business-logic coverage
+gate. Model tests cover tab state and keybindings, while
+`scripts/test-ui-tmux.sh` builds and launches the real Bubble Tea process in a
+disposable tmux pane, verifies keyboard navigation, and produces a live PNG for
+PR review.
+
+Run the smoke test with:
+
+```bash
+bash scripts/test-ui-tmux.sh
+```
 
 ## Required command
 
@@ -24,7 +34,7 @@ TUI rendering code is intentionally not part of the business-logic coverage gate
 Current result from generated repo:
 
 ```text
-total: 82.4% of statements
+total: 81.8% of statements
 ```
 
 ## What must be tested

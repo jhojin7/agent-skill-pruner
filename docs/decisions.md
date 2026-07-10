@@ -18,11 +18,15 @@
 
 **Reason:** harness layouts vary and change. Core scanner should not depend on vendor-specific internals.
 
-## D-004 — Immediate children are skills
+## D-004 — Marker-bearing directories are skills
 
-**Decision:** scan immediate child directories under root; inspect recursively only for metrics.
+**Decision:** recursively scan configured roots and treat directories containing a
+recognized manifest or marker as skills. Once a marker-bearing directory is
+found, its nested assets are kept within that skill.
 
-**Reason:** gives deterministic boundaries and prevents arbitrary nested dirs from becoming cleanup units.
+**Reason:** several installed harnesses group skills below category or hidden
+namespace folders. Marker boundaries still prevent arbitrary directories from
+becoming cleanup units.
 
 ## D-005 — Marker requirement
 
@@ -56,11 +60,13 @@
 
 ## D-010 — Global skill-root coverage
 
-**Decision:** ship current documented global roots for Claude Code, OpenCode,
+**Decision:** ship current documented global roots for Codex (including its
+system, vendor-imported, and plugin cache roots), Claude Code, OpenCode,
 Grok, Gemini CLI, GitHub Copilot CLI, and the shared `~/.agents/skills`
 convention used by Codex. Keep arbitrary and project-local roots opt-in through
 config or `--root`.
 
-**Reason:** these agents use compatible, immediate-child `SKILL.md` layouts,
-while missing user-level directories are safely ignored. Explicit project roots
-avoid expanding cleanup scope merely because the command is run in a repository.
+**Reason:** these agents use compatible skill marker layouts, including nested
+category trees. Missing user-level directories are safely ignored. Explicit
+project roots avoid expanding cleanup scope merely because the command is run in
+a repository.

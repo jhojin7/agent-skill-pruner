@@ -15,13 +15,19 @@ type Model struct {
 	roots       []scan.Root
 	policy      policy.Policy
 	actionOpts  action.Options
-	items       []policy.Assessment
+	tabs        []agentTab
+	activeTab   int
 	cursor      int
 	selected    map[string]struct{}
 	message     string
 	width       int
 	height      int
 	showDetails bool
+}
+
+type agentTab struct {
+	name  string
+	items []policy.Assessment
 }
 
 func New(roots []scan.Root, p policy.Policy, actionOpts action.Options) Model {
@@ -85,10 +91,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else {
 			m.message = fmt.Sprintf("scanned %d skills", len(msg.items))
 		}
-		m.items = msg.items
+		m.setItems(msg.items)
 		m.selected = map[string]struct{}{}
-		if m.cursor >= len(m.items) {
-			m.cursor = len(m.items) - 1
+		if m.cursor >= len(m.currentItems()) {
+			m.cursor = len(m.currentItems()) - 1
 		}
 		if m.cursor < 0 {
 			m.cursor = 0
@@ -108,13 +114,17 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.message = "rescanning"
 			return m, m.rescanCmd()
 		case "j", "down":
-			if m.cursor < len(m.items)-1 {
+			if m.cursor < len(m.currentItems())-1 {
 				m.cursor++
 			}
 		case "k", "up":
 			if m.cursor > 0 {
 				m.cursor--
 			}
+		case "left", "h":
+			m.moveTab(-1)
+		case "right", "l":
+			m.moveTab(1)
 		case " ":
 			m.toggleCurrent()
 		case "a":
@@ -141,17 +151,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m Model) View() string {
 	title := lipgloss.NewStyle().Bold(true).Render("agent-skill-pruner")
 	status := m.summary()
-	help := "↑/k ↓/j move • space select • enter details • a archive • D delete • r rescan • q quit"
+	help := "←/h →/l agents • ↑/k ↓/j skills • space select • enter details • a archive • D delete • r rescan • q quit"
 	if m.actionOpts.DryRun {
 		help += " • dry-run"
 	}
 
 	var b strings.Builder
 	b.WriteString(title + "\n")
+	b.WriteString(m.renderTabs() + "\n")
 	b.WriteString(status + "\n\n")
 
-	if len(m.items) == 0 {
-		b.WriteString("No skills discovered. Add roots with --root harness:path or config.json.\n")
+	items := m.currentItems()
+	if len(items) == 0 {
+		b.WriteString(fmt.Sprintf("No skills discovered for %s. Add roots with --root harness:path or config.json.\n", m.currentTabName()))
 	} else {
 		maxRows := 18
 		if m.height > 8 {
@@ -162,8 +174,8 @@ func (m Model) View() string {
 			start = m.cursor - maxRows + 1
 		}
 		end := start + maxRows
-		if end > len(m.items) {
-			end = len(m.items)
+		if end > len(items) {
+			end = len(items)
 		}
 		for i := start; i < end; i++ {
 			b.WriteString(m.renderRow(i))
@@ -171,9 +183,9 @@ func (m Model) View() string {
 		}
 	}
 
-	if m.showDetails && len(m.items) > 0 {
+	if m.showDetails && len(items) > 0 {
 		b.WriteString("\n")
-		b.WriteString(m.renderDetails(m.items[m.cursor]))
+		b.WriteString(m.renderDetails(items[m.cursor]))
 	}
 	if m.message != "" {
 		b.WriteString("\n" + m.message + "\n")
@@ -184,15 +196,16 @@ func (m Model) View() string {
 
 func (m Model) summary() string {
 	counts := map[policy.Status]int{}
-	for _, item := range m.items {
+	items := m.currentItems()
+	for _, item := range items {
 		counts[item.Status]++
 	}
 	return fmt.Sprintf("skills=%d candidate=%d review=%d keep=%d protected=%d selected=%d",
-		len(m.items), counts[policy.StatusCandidate], counts[policy.StatusReview], counts[policy.StatusKeep], counts[policy.StatusProtected], len(m.selected))
+		len(items), counts[policy.StatusCandidate], counts[policy.StatusReview], counts[policy.StatusKeep], counts[policy.StatusProtected], len(m.selected))
 }
 
 func (m Model) renderRow(i int) string {
-	item := m.items[i]
+	item := m.currentItems()[i]
 	cursor := " "
 	if i == m.cursor {
 		cursor = ">"
@@ -219,10 +232,11 @@ func (m Model) renderDetails(item policy.Assessment) string {
 }
 
 func (m *Model) toggleCurrent() {
-	if len(m.items) == 0 || m.cursor >= len(m.items) {
+	items := m.currentItems()
+	if len(items) == 0 || m.cursor >= len(items) {
 		return
 	}
-	item := m.items[m.cursor]
+	item := items[m.cursor]
 	if !item.SafeToArchive {
 		m.message = "protected item cannot be selected"
 		return
@@ -236,12 +250,80 @@ func (m *Model) toggleCurrent() {
 
 func (m Model) selectedAssessments() []policy.Assessment {
 	out := []policy.Assessment{}
-	for _, item := range m.items {
-		if _, ok := m.selected[item.Skill.ID]; ok {
-			out = append(out, item)
+	for _, tab := range m.tabs {
+		if tab.name == "all" {
+			continue
+		}
+		for _, item := range tab.items {
+			if _, ok := m.selected[item.Skill.ID]; ok {
+				out = append(out, item)
+			}
 		}
 	}
 	return out
+}
+
+func (m Model) currentItems() []policy.Assessment {
+	if m.activeTab < 0 || m.activeTab >= len(m.tabs) {
+		return nil
+	}
+	return m.tabs[m.activeTab].items
+}
+
+func (m Model) currentTabName() string {
+	if m.activeTab < 0 || m.activeTab >= len(m.tabs) {
+		return "all agents"
+	}
+	return m.tabs[m.activeTab].name
+}
+
+func (m Model) renderTabs() string {
+	if len(m.tabs) == 0 {
+		return "agents: none"
+	}
+	active := lipgloss.NewStyle().Bold(true).Underline(true)
+	parts := make([]string, 0, len(m.tabs))
+	for i, tab := range m.tabs {
+		label := fmt.Sprintf("%s(%d)", tab.name, len(tab.items))
+		if i == m.activeTab {
+			label = active.Render("[" + label + "]")
+		}
+		parts = append(parts, label)
+	}
+	return "agents: " + strings.Join(parts, "  ")
+}
+
+func (m *Model) setItems(items []policy.Assessment) {
+	previousName := m.currentTabName()
+	tabs := []agentTab{{name: "all", items: items}}
+	indexes := map[string]int{}
+	for _, item := range items {
+		name := item.Skill.Harness
+		index, ok := indexes[name]
+		if !ok {
+			index = len(tabs)
+			indexes[name] = index
+			tabs = append(tabs, agentTab{name: name})
+		}
+		tabs[index].items = append(tabs[index].items, item)
+	}
+	m.tabs = tabs
+	m.activeTab = 0
+	for i, tab := range tabs {
+		if tab.name == previousName {
+			m.activeTab = i
+			break
+		}
+	}
+}
+
+func (m *Model) moveTab(delta int) {
+	if len(m.tabs) < 2 {
+		return
+	}
+	m.activeTab = (m.activeTab + delta + len(m.tabs)) % len(m.tabs)
+	m.cursor = 0
+	m.showDetails = false
 }
 
 func humanBytes(n int64) string {

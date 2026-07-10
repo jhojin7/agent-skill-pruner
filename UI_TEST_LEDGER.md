@@ -6,47 +6,33 @@
 |---|---|---|
 | Static dashboard layout fixture | PASS | `fixtures/ui-dashboard.txt` |
 | PNG generated from fixture | PASS | `screenshots/ui-dashboard-fixture.png` |
-| Live Bubble Tea compile | NOT RUN | dependencies unavailable |
-| Live Bubble Tea launch | NOT RUN | compile blocked |
-| Keyboard interaction test | NOT RUN | compile blocked |
-| Archive flow through TUI | NOT RUN | compile blocked |
+| Live Bubble Tea compile and launch | PASS | `scripts/test-ui-tmux.sh` |
+| Agent-tab keyboard interaction | PASS | `h/l`, `←/→`, `j/k` assertions in `scripts/test-ui-tmux.sh` |
+| Live terminal screenshot | PASS | `screenshots/ui-live-tmux.png` |
+| Archive flow through TUI | NOT RUN | destructive flow remains outside this smoke test |
 
-## Dependency attempt
+## Live tmux test
 
 Command:
 
 ```bash
-go mod tidy
+bash scripts/test-ui-tmux.sh
 ```
 
-Result: failed while downloading `github.com/charmbracelet/bubbletea@v1.3.10` and `github.com/charmbracelet/lipgloss@v1.1.0` because DNS/network access to `proxy.golang.org` was refused.
+The script builds the real binary, creates disposable Claude and Codex skill
+roots, starts the TUI in a 140x36 tmux pane, sends navigation keys, asserts the
+active tab and cursor changes, exits with `q`, and renders the captured terminal
+screen to a PNG with ImageMagick.
 
 ## Screenshot provenance
 
-`screenshots/ui-dashboard-fixture.png` is generated from deterministic text fixture matching current `Model.View()` row/detail format. It is useful for layout review and future visual regression comparison.
+`screenshots/ui-live-tmux.png` is generated from a live Bubble Tea process run
+inside tmux. `fixtures/ui-live-tmux.txt` is the corresponding plain-text pane
+capture used by the assertions and kept for review.
 
-It is **not** a screenshot of a running Bubble Tea process. Replace or supplement it with live terminal captures after dependencies are available.
+The older `screenshots/ui-dashboard-fixture.png` remains a deterministic layout
+fixture and is not live execution evidence.
 
-## Live test recipe
-
-```bash
-go mod tidy
-go test ./...
-
-fixture_root="$(mktemp -d)"
-mkdir -p "$fixture_root/claude/browser-automation"
-printf '# Browser automation\n' > "$fixture_root/claude/browser-automation/SKILL.md"
-dd if=/dev/zero of="$fixture_root/claude/browser-automation/payload.bin" bs=1024 count=600 2>/dev/null
-
-go run ./cmd/skill-pruner \
-  --root "claude:$fixture_root/claude" \
-  --dry-run
-```
-
-Capture these states:
-
-1. initial list
-2. selected candidate
-3. details open
-4. archive dry-run result
-5. protected item selection rejection
+The smoke test intentionally does not archive or delete files. Cleanup actions
+remain covered by the business-logic tests and should be exercised separately
+against disposable roots before changing this ledger.
