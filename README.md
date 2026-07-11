@@ -2,6 +2,10 @@
 
 Charmbracelet TUI for auditing local agent harness skill directories and safely pruning unused/bloated skills.
 
+![agent-skill-pruner modern TUI](screenshots/ui-dashboard-live.png)
+
+The screenshot is captured from a running Bubble Tea process with a temporary fixture root in dry-run mode. The deterministic layout fixture remains available at [`screenshots/ui-dashboard-fixture.png`](screenshots/ui-dashboard-fixture.png).
+
 Default behavior is conservative:
 
 - scan known local harness skill roots
@@ -55,10 +59,11 @@ skill-pruner --allow-delete --apply
 |---|---|
 | `←/h`, `→/l` | switch agent tab; `all` shows every discovered skill |
 | `↑/k`, `↓/j` | move cursor |
+| `←/h`, `→/l`, `tab` | switch agent tab |
 | `space` | select/unselect current skill |
 | `enter` | toggle detail pane |
 | `a` | archive selected skills |
-| `D` | hard-delete selected skills, only when `--allow-delete` is set |
+| `D`, `y/n` | request hard-delete, then confirm/cancel |
 | `r` | rescan |
 | `q`, `esc`, `ctrl+c` | quit |
 

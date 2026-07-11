@@ -1,23 +1,24 @@
-agent-skill-pruner
-skills=8 candidate=2 review=2 keep=3 protected=1 selected=2
+agent-skill-pruner  SCAN READY  DRY-RUN
 
-> [x] candidate 105  claude     browser-automation              2.8M  stale filesystem activity, large on disk, many files
-  [x] candidate  80  hermes     legacy-web-research             824.0K  stale filesystem activity, large on disk
-  [ ] review     45  codex      old-python-helper                41.2K  stale filesystem activity
-  [ ] review     35  claude     giant-context-pack              1.4M  large on disk
-  [ ] keep        0  hermes     interstitial-journal             18.7K  recent and small
-  [ ] keep        0  codex      repo-review                       9.3K  recent and small
-  [ ] keep        0  claude     ux-writing                       12.1K  recent and small
-  [ ] protected   0  shared     core-system                       7.8K  protected name/harness
+╭────────────────╮ ╭────────────────╮ ╭────────────────╮ ╭────────────────╮ ╭────────────────╮
+│   2 CANDIDATE  │ │   2 REVIEW     │ │   3 KEEP       │ │   1 PROTECTED  │ │   2 SELECTED  │
+╰────────────────╯ ╰────────────────╯ ╰────────────────╯ ╰────────────────╯ ╰────────────────╯
 
-browser-automation
-path: /tmp/skill-pruner-fixture/claude/browser-automation
-manifest: /tmp/skill-pruner-fixture/claude/browser-automation/SKILL.md
-files: 134
-bytes: 2936012
-modified: 2026-01-12 09:30:00
-reasons: stale filesystem activity; large on disk; many files
+AGENTS  [ALL 8]  [CLAUDE 3]  [CODEX 2]  [HERMES 2]  [SHARED 1]
 
-fixture render — not live Bubble Tea execution
+╭──────────────────────────────────────────────────────────────────────╮ ╭────────────────────────────────────────────╮
+│ SKILL LIST                                                            │ │ DETAIL · browser-automation · claude       │
+│ ALL AGENTS · 8 visible                                                │ │ CANDIDATE  score 105                      │
+│      STATUS    SCORE HARNESS     SKILL                  SIZE          │ │ path      /tmp/claude/browser-automation   │
+│ › [x] CANDIDATE   105 claude      browser-automation     2.8M          │ │ manifest  ...                              │
+│   [x] CANDIDATE    80 hermes      legacy-web-research    824.0K        │ │ files     134                              │
+│   [ ] REVIEW       45 codex       old-python-helper       41.2K        │ │ bytes     2.8M                            │
+│   [ ] REVIEW       35 claude      giant-context-pack      1.4M        │ │ modified  -                                │
+│   [ ] KEEP          0 hermes      interstitial-journal    18.7K        │ │ reasons   stale; large; many files         │
+│   [ ] KEEP          0 codex       repo-review              9.3K        │ ╰────────────────────────────────────────────╯
+│   [ ] KEEP          0 claude      ux-writing              12.1K        │
+│   [!] PROTECTED      0 shared      core-system              7.8K        │
+╰──────────────────────────────────────────────────────────────────────╯
 
-↑/k ↓/j move • space select • enter details • a archive • D delete • r rescan • q quit • dry-run
+NAV ↑↓/jk move  ←→/hl agent  enter details  ACTIONS space select  a archive  D delete  SYSTEM r rescan  q quit
+DRY-RUN · archive default · D requires allow-delete + confirmation
